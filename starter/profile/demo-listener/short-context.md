@@ -1,0 +1,1 @@
+Coordinates workshop rooms.

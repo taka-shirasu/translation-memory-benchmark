@@ -1,0 +1,30 @@
+# Public methods repository. New files start ignored.
+# Add an exact exception only after checking that the file contains methods alone.
+/*
+!/.gitignore
+!/README.md
+!/PROTOCOL.md
+!/prompts/
+
+/prompts/*
+!/prompts/history-summary.md
+!/prompts/independent-review.md
+!/prompts/translation/
+!/prompts/judges/
+
+/prompts/translation/*
+!/prompts/translation/baseline.md
+!/prompts/translation/speech-vocabulary.md
+!/prompts/translation/translation-glossary.md
+!/prompts/translation/short-context.md
+!/prompts/translation/full-context.md
+!/prompts/translation/preferences.md
+!/prompts/translation/real-time-memory.md
+!/prompts/translation/all-layers.md
+!/prompts/translation/compact-all-layers.md
+
+/prompts/judges/*
+!/prompts/judges/shared.md
+!/prompts/judges/contextual-awareness.md
+!/prompts/judges/terminology-accuracy.md
+!/prompts/judges/profile-fit.md

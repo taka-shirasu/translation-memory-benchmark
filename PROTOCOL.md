@@ -16,9 +16,13 @@ Use this procedure to run a comparable text translation experiment with your own
 | Speech vocabulary | Supply source-language names and terms that could be misheard |
 | Glossary and applicable terms | Supply the approved pairs to enabled translators and identify which pairs apply to the turn for judging |
 
-Freeze these inputs before comparing configurations. The original study evaluated English-to-Japanese text with a synthetic recognition-error pass. If running a similar corruption pass, retain both versions of the current turn and record the error allocation. Keep other turns fixed.
+Freeze these inputs before comparing configurations. In the original study, the source-writing model received the fictional listener's profile and instructions on setting, speaking style, and length. We withheld the glossary, rubrics, and expected Japanese translations. Each configuration translated the same current turn.
 
-Prepare one summary per source item with the [earlier-turn template](prompts/history-summary.md). Use only earlier turns. The original summaries were prepared with Codex before translation and checked with the GPT‑4o mini tokenizer (`o200k_base`) for a maximum of 50 tokens and 400 characters. Reuse the same validated summary in all three configurations that use history. Use an explicit empty-history marker when an item has no earlier turns.
+The controlled corruption pass changed 118 of 2,351 sentence or terminal-fragment units (5.02%) across 110 of 1,000 excerpts. Glossary terms had no greater chance of being selected. For a comparable simulation, retain both versions of the current turn, record the allocation, and keep the surrounding turns fixed.
+
+The original short and full profile texts contained 32 and 819 tokens, respectively, with the GPT-4o mini tokenizer (`o200k_base`). These counts exclude request and prompt overhead. The profiles vary in content as well as length.
+
+Prepare one summary per source item with the [earlier-turn template](prompts/history-summary.md). Use only earlier turns. The original summaries were prepared with Codex before translation and checked with `o200k_base` for a maximum of 50 tokens and 400 characters. Reuse the same validated summary in all three configurations that use history. Use an explicit empty-history marker when an item has no earlier turns.
 
 ## 2 Translate and judge
 
@@ -37,7 +41,7 @@ These are the settings used in the study. Record the actual model identifier ret
 3. For each available translation, use the [shared judge prompt](prompts/judges/shared.md) followed by one of the three rubrics below. Each call returns a binary score and a short reason. Keep the configuration and translator identity out of the judge request.
 4. Save translation outputs, judgment status, model IDs, and elapsed request durations in your own working storage. Record reused requests and operational errors separately. Never count a missing or failed judge request as a failed rubric check.
 
-Each judge sees the source and target languages, earlier and later turns, the clean current reference, and the candidate translation. Add only the evidence specified by its rubric.
+Each judge sees the source and target languages, earlier and later turns, the clean current reference, and one candidate translation. Keep other candidates and their scores out of that request. Later turns can clarify references while ambiguities present at the time of the current turn should remain intact. Add only the evidence specified by each rubric.
 
 | Call | Additional evidence |
 | --- | --- |
@@ -49,7 +53,7 @@ The [independent review rubric](prompts/independent-review.md) describes the sep
 
 ## 3 Compare the outputs
 
-- Calculate each rubric pass rate over valid judgments. For the combined pass rate, divide the total number of passes by three times the number of fully judged turns. Report missing judgments by configuration.
-- For a context effect, subtract the baseline score from the context-enabled score within each matched turn, then average the paired differences. For the descriptive intervals, the original study resampled paired turns 10,000 times with replacement and took the 2.5th and 97.5th percentiles.
+- For each rubric, divide passes by the number of valid judgments for that rubric. For a combined rate, use only fully judged excerpts in both the numerator and denominator. Sum their passes across all three rubrics and divide by three times the number of those excerpts. Report missing judgments and denominators by configuration.
+- Compare configurations on the same fully judged excerpts. Subtract the baseline's 0–3 score from the context-enabled score on each excerpt. A positive difference is an improvement, zero is a tie, and a negative difference is a decline. Divide the average paired difference by three and multiply by 100 to express the change in percentage points. For the descriptive interval, resample the paired excerpts 10,000 times with replacement and use the 2.5th and 97.5th percentiles.
 - Compare translators on matching source inputs and configurations. The main judge also served as one of the exploratory translators. Treat those model comparisons as exploratory.
 - For latency, use wall-clock duration for successful, non-reused translation requests. Report the sample count and whether a value is a mean or median. Judging, history preparation, and audio processing are outside this measurement.
